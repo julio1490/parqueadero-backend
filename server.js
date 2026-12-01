@@ -12,9 +12,15 @@ const authRoutes = require("./src/routes/authRoutes");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Permitir solicitudes del frontend local
+// Orígenes permitidos: local y producción
+const origenesPermitidos = [
+  "http://localhost:5173",
+  process.env.FRONTEND_URL,
+].filter(Boolean);
+
+// Configuración CORS
 app.use(cors({
-  origin: "http://localhost:5173",
+  origin: origenesPermitidos,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
 }));
@@ -39,8 +45,8 @@ const iniciarServidor = async () => {
   try {
     await conectarDB();
 
-    app.listen(PORT, () => {
-      console.log(`Servidor ejecutándose en http://localhost:${PORT}`);
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Servidor ejecutándose en puerto ${PORT}`);
     });
   } catch (error) {
     console.error("No se pudo iniciar el servidor:", error.message);
